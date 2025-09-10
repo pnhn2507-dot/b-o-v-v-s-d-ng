@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Chosen Palette: Energetic & Playful (Adapted for a professional feel) -->
+    <!-- Application Structure Plan: The application uses a single-page, top-down narrative structure. It starts with a high-level overview (total area, distribution chart), then drills down into details for each major soil type using info cards, and concludes with challenges and solutions. This structure was chosen because it guides the user from general understanding to specific knowledge and finally to future-facing strategic insights, which is a very intuitive way to consume a report. Interactive charts provide the primary engagement, allowing users to quickly grasp proportions and comparisons. -->
+    <!-- Visualization & Content Choices: 
+        - Soil Distribution: Goal -> Compare (Composition). Viz -> Doughnut Chart. Interaction -> Hover for details. Justification -> Excellent for showing part-to-whole relationships of all soil types at a glance. Library -> Chart.js.
+        - Major Soil Areas: Goal -> Compare (Categories). Viz -> Horizontal Bar Chart. Interaction -> Hover for details. Justification -> Best for comparing the absolute areas of the largest soil groups without clutter from smaller groups. Library -> Chart.js.
+        - Soil Details: Goal -> Inform. Viz -> Styled Info Cards with Icons. Interaction -> None. Justification -> Cards break down complex information into digestible chunks, and icons provide quick visual cues for each soil type. Method -> HTML/CSS.
+        - Challenges/Potentials: Goal -> Organize. Viz -> Two-column list. Interaction -> None. Justification -> A simple side-by-side list is highly effective for comparing contrasting concepts like problems and solutions. Method -> HTML/CSS.
+    -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <title>Đặc Điểm Tài Nguyên Đất Đồng Bằng Sông Cửu Long</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f0f4f8;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 500px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 400px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 400px;
+            }
+        }
+        .card {
+            background-color: white;
+            border-radius: 0.75rem;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+        .section-title {
+            color: #003f5c;
+        }
+        .icon-box {
+            background-color: #e0f7fa;
+            border-radius: 0.5rem;
+            width: 3rem;
+            height: 3rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800">
+
+    <div class="container mx-auto p-4 md:p-8 max-w-7xl">
+
+        <header class="text-center mb-12">
+            <h1 class="text-4xl md:text-5xl font-bold section-title mb-2">Tài Nguyên Đất Đồng Bằng Sông Cửu Long</h1>
+            <p class="text-lg text-gray-600">Một cái nhìn tổng quan về các nhóm đất chính, sự phân bố và tiềm năng phát triển dựa trên số liệu cập nhật.</p>
+        </header>
+
+        <section id="overview" class="mb-12">
+             <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+                <div class="card md:col-span-1">
+                    <h2 class="text-2xl font-bold section-title mb-4">Tổng Quan Phân Bố Đất</h2>
+                    <p class="text-gray-600 mb-6">Đồng bằng sông Cửu Long có tổng diện tích tự nhiên khoảng <strong>3.96 triệu hecta</strong>. Tài nguyên đất rất đa dạng, trong đó có ba nhóm chiếm ưu thế là đất phèn, đất phù sa và đất mặn. Bên cạnh đó, các nhóm đất khác như đất cát ven biển tuy chiếm diện tích nhỏ nhưng có vai trò quan trọng tại các địa phương ven biển.</p>
+                    <div class="chart-container" style="max-width: 400px; height: 300px;">
+                        <canvas id="soilDistributionChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="card md:col-span-1">
+                     <h2 class="text-2xl font-bold section-title mb-4">Diện Tích Các Nhóm Đất Lớn</h2>
+                     <p class="text-gray-600 mb-6">Đất phèn chiếm tỷ trọng lớn nhất (khoảng 40%), đặt ra nhiều thách thức cho canh tác. Tiếp theo là đất phù sa ngọt với tiềm năng nông nghiệp cao. Đất mặn cũng chiếm một diện tích đáng kể. Biểu đồ dưới đây so sánh diện tích của ba nhóm đất lớn nhất trong vùng.</p>
+                    <div class="chart-container" style="height: 300px; max-width: 100%;">
+                        <canvas id="majorSoilsAreaChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="soil-details" class="mb-12">
+            <h2 class="text-3xl font-bold text-center section-title mb-8">Chi Tiết Các Nhóm Đất</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                
+                <div class="card">
+                    <div class="flex items-center mb-4">
+                        <div class="icon-box" style="background-color: #ffefd5;">💧</div>
+                        <h3 class="text-xl font-semibold ml-4" style="color: #ffa600;">Đất Phù Sa Ngọt</h3>
+                    </div>
+                    <p class="text-gray-600">Chiếm khoảng <strong>30-32%</strong> diện tích (1,250,000 ha), phân bố chủ yếu dọc sông Tiền và sông Hậu. Đây là loại đất màu mỡ nhất, rất thích hợp để trồng lúa, cây ăn trái và hoa màu.</p>
+                </div>
+
+                <div class="card">
+                    <div class="flex items-center mb-4">
+                        <div class="icon-box" style="background-color: #ffdde1;">⚠️</div>
+                        <h3 class="text-xl font-semibold ml-4" style="color: #ef5675;">Đất Phèn</h3>
+                    </div>
+                    <p class="text-gray-600">Là nhóm đất lớn nhất, chiếm <strong>39-41%</strong> (1,600,000 ha), tập trung ở Đồng Tháp Mười, Tứ giác Long Xuyên và bán đảo Cà Mau. Đất có độ pH thấp, chứa nhiều độc tố, đòi hỏi các biện pháp cải tạo phức tạp.</p>
+                </div>
+
+                <div class="card">
+                    <div class="flex items-center mb-4">
+                        <div class="icon-box" style="background-color: #d4e1f5;">🧂</div>
+                        <h3 class="text-xl font-semibold ml-4" style="color: #7a5195;">Đất Mặn</h3>
+                    </div>
+                    <p class="text-gray-600">Chiếm khoảng <strong>17-20%</strong> (750,000 ha) dọc các tỉnh ven biển. Mức độ nhiễm mặn thay đổi theo mùa. Loại đất này phù hợp cho nuôi trồng thủy sản hoặc các mô hình nông-lâm-ngư nghiệp kết hợp.</p>
+                </div>
+
+                <div class="card">
+                    <div class="flex items-center mb-4">
+                        <div class="icon-box" style="background-color: #e0f2f1;">🏖️</div>
+                        <h3 class="text-xl font-semibold ml-4" style="color: #374c80;">Đất Cát Ven Biển</h3>
+                    </div>
+                     <p class="text-gray-600">Chiếm một tỷ lệ nhỏ, khoảng <strong>0.5-0.6%</strong> (22,500 ha), tạo thành các dải hẹp, cồn cát ven biển. Đất có thành phần cơ giới nhẹ, giữ nước và dinh dưỡng kém, nhưng phù hợp để trồng các loại cây chịu hạn như dừa, xoài cát.</p>
+                </div>
+
+                <div class="card">
+                    <div class="flex items-center mb-4">
+                        <div class="icon-box" style="background-color: #f3e5f5;">🌿</div>
+                        <h3 class="text-xl font-semibold ml-4" style="color: #bc5090;">Đất Than Bùn</h3>
+                    </div>
+                    <p class="text-gray-600">Với diện tích khoảng <strong>0.4-0.5%</strong> (17,500 ha), tập trung ở các vùng trũng của U Minh. Đất rất giàu hữu cơ nhưng cũng bị nhiễm phèn nặng, cần được quản lý nước cẩn thận để tránh suy thoái.</p>
+                </div>
+
+                <div class="card">
+                     <div class="flex items-center mb-4">
+                        <div class="icon-box" style="background-color: #cce7ff;">🔵</div>
+                        <h3 class="text-xl font-semibold ml-4" style="color: #003f5c;">Các loại đất khác</h3>
+                    </div>
+                    <p class="text-gray-600">Bao gồm đất glây và các loại khác, chiếm khoảng <strong>9%</strong> (khoảng 350,000 ha). Đây là những loại đất hình thành trong điều kiện ngập nước thường xuyên, có quá trình khử chiếm ưu thế, gây hạn chế cho cây trồng cạn.</p>
+                </div>
+            </div>
+        </section>
+
+         <section id="challenges-potential">
+            <h2 class="text-3xl font-bold text-center section-title mb-8">Thách Thức và Hướng Phát Triển Bền Vững</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <div class="card">
+                    <h3 class="text-2xl font-semibold mb-4 text-red-500">Thách Thức Đối Mặt</h3>
+                    <ul class="space-y-3 text-gray-600">
+                        <li class="flex items-start">
+                            <span class="text-red-500 font-bold mr-3">»</span>
+                            <span><strong>Xâm nhập mặn:</strong> Biến đổi khí hậu làm gia tăng tình trạng nhiễm mặn, thu hẹp diện tích đất nông nghiệp ngọt.</span>
+                        </li>
+                        <li class="flex items-start">
+                            <span class="text-red-500 font-bold mr-3">»</span>
+                            <span><strong>Thoái hóa đất:</strong> Canh tác không hợp lý gây suy giảm độ phì. Đặc biệt, đất phèn và <strong>đất cát</strong> là những loại đất rất dễ bị suy thoái do rửa trôi và nghèo dinh dưỡng.</span>
+                        </li>
+                        <li class="flex items-start">
+                            <span class="text-red-500 font-bold mr-3">»</span>
+                            <span><strong>Sụt lún đất:</strong> Khai thác nước ngầm quá mức làm trầm trọng thêm tình trạng sụt lún, ảnh hưởng đến hệ thống thủy lợi và cơ sở hạ tầng.</span>
+                        </li>
+                    </ul>
+                </div>
+                <div class="card">
+                    <h3 class="text-2xl font-semibold mb-4 text-green-600">Tiềm Năng & Giải Pháp</h3>
+                     <ul class="space-y-3 text-gray-600">
+                        <li class="flex items-start">
+                            <span class="text-green-600 font-bold mr-3">»</span>
+                            <span><strong>Chuyển đổi cơ cấu:</strong> Phát triển các mô hình "thuận thiên", thích ứng với điều kiện đất đai như lúa-tôm, chuyên canh cây ăn trái, và phát triển nông nghiệp trên đất cát.</span>
+                        </li>
+                        <li class="flex items-start">
+                            <span class="text-green-600 font-bold mr-3">»</span>
+                            <span><strong>Nông nghiệp công nghệ cao:</strong> Ứng dụng canh tác thông minh, tưới tiêu tiết kiệm và các biện pháp cải tạo đất bền vững (hữu cơ, vi sinh) cho tất cả các nhóm đất.</span>
+                        </li>
+                        <li class="flex items-start">
+                            <span class="text-green-600 font-bold mr-3">»</span>
+                            <span><strong>Bảo tồn đa dạng sinh học:</strong> Phục hồi hệ sinh thái rừng ngập mặn ven biển và rừng tràm nội đồng để bảo vệ đất, giữ nước và ổn định môi trường.</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+    </div>
+    
+    <footer class="text-center p-4 bg-gray-100 mt-12">
+        <p class="text-sm text-gray-500">Infographic được tạo dựa trên dữ liệu tổng hợp về tài nguyên đất khu vực ĐBSCL.</p>
+    </footer>
+
+    <script>
+        const tooltipTitleCallback = (tooltipItems) => {
+            const item = tooltipItems[0];
+            let label = item.chart.data.labels[item.dataIndex];
+            if (Array.isArray(label)) {
+                return label.join(' ');
+            }
+            return label;
+        };
+        
+        const processLabels = (labels) => {
+            return labels.map(label => {
+                if (label.length > 16) {
+                    const words = label.split(' ');
+                    const lines = [];
+                    let currentLine = '';
+                    words.forEach(word => {
+                        if ((currentLine + ' ' + word).trim().length > 16) {
+                            lines.push(currentLine.trim());
+                            currentLine = word;
+                        } else {
+                            currentLine = (currentLine + ' ' + word).trim();
+                        }
+                    });
+                    if (currentLine) {
+                        lines.push(currentLine.trim());
+                    }
+                    return lines;
+                }
+                return label;
+            });
+        };
+
+        const soilDistributionCtx = document.getElementById('soilDistributionChart').getContext('2d');
+        const soilDistributionChart = new Chart(soilDistributionCtx, {
+            type: 'doughnut',
+            data: {
+                labels: processLabels(['Đất phèn (40%)', 'Đất phù sa ngọt (31%)', 'Đất mặn (18.5%)', 'Đất khác (9.5%)', 'Đất cát ven biển (0.55%)', 'Đất than bùn (0.45%)']),
+                datasets: [{
+                    label: 'Tỷ lệ',
+                    data: [40, 31, 18.5, 9.5, 0.55, 0.45],
+                    backgroundColor: ['#ef5675', '#ffa600', '#7a5195', '#003f5c', '#374c80', '#bc5090'],
+                    borderColor: '#f0f4f8',
+                    borderWidth: 2,
+                    hoverOffset: 4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            font: {
+                                size: 12
+                            },
+                            boxWidth: 20
+                        }
+                    },
+                    tooltip: {
+                        callbacks: {
+                           title: tooltipTitleCallback,
+                           label: function(context) {
+                                let label = context.dataset.label || '';
+                                if (label) {
+                                    label += ': ';
+                                }
+                                if (context.parsed !== null) {
+                                    label += context.parsed.toFixed(2) + '%';
+                                }
+                                return label;
+                            }
+                        }
+                    }
+                }
+            }
+        });
+
+        const majorSoilsAreaCtx = document.getElementById('majorSoilsAreaChart').getContext('2d');
+        const majorSoilsAreaChart = new Chart(majorSoilsAreaCtx, {
+            type: 'bar',
+            data: {
+                labels: processLabels(['Đất phèn', 'Đất phù sa ngọt', 'Đất mặn']),
+                datasets: [{
+                    label: 'Diện tích (ha)',
+                    data: [1600000, 1250000, 750000],
+                    backgroundColor: ['#ef5675', '#ffa600', '#7a5195'],
+                    borderRadius: 4
+                }]
+            },
+            options: {
+                indexAxis: 'y',
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    x: {
+                        beginAtZero: true,
+                        ticks: {
+                           callback: function(value, index, values) {
+                                return (value / 1000000) + ' Tr ha';
+                            }
+                        }
+                    }
+                },
+                plugins: {
+                    legend: {
+                        display: false
+                    },
+                    tooltip: {
+                        callbacks: {
+                            title: tooltipTitleCallback,
+                            label: function(context) {
+                                let label = context.dataset.label || '';
+                                if (label) {
+                                    label += ': ';
+                                }
+                                if (context.parsed.x !== null) {
+                                     label += new Intl.NumberFormat('vi-VN').format(context.parsed.x) + ' ha';
+                                }
+                                return label;
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>
+
